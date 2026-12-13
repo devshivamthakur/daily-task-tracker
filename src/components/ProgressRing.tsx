@@ -2,32 +2,31 @@ import { motion } from "framer-motion";
 
 export function ProgressRing({
   percent,
-  size = 140,
+  size = 132,
   label = "today",
 }: {
   percent: number;
   size?: number;
   label?: string;
 }) {
-  const stroke = 12;
+  const stroke = 11;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const offset = c - (percent / 100) * c;
+  const offset = c - (Math.min(100, Math.max(0, percent)) / 100) * c;
 
   return (
-    <div className="relative grid place-items-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
-        <defs>
-          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="var(--primary)" />
-            <stop offset="100%" stopColor="var(--primary-glow)" />
-          </linearGradient>
-        </defs>
+    <div
+      className="relative grid shrink-0 place-items-center"
+      style={{ width: size, height: size }}
+      role="img"
+      aria-label={`${Math.round(percent)} percent complete`}
+    >
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke="var(--muted)"
+          stroke="var(--sunken)"
           strokeWidth={stroke}
           fill="none"
         />
@@ -35,7 +34,7 @@ export function ProgressRing({
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke="url(#ringGrad)"
+          stroke="var(--primary)"
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
@@ -45,11 +44,11 @@ export function ProgressRing({
           transition={{ duration: 0.8, ease: "easeOut" }}
         />
       </svg>
-      <div className="absolute text-center">
-        <div className="text-3xl font-bold tracking-tight gradient-text">
+      <div className="absolute flex flex-col items-center">
+        <span className="num text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
           {Math.round(percent)}%
-        </div>
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+        </span>
+        <span className="eyebrow mt-0.5">{label}</span>
       </div>
     </div>
   );

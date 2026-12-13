@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { motion } from "framer-motion";
+import { FiAward, FiCheck, FiZap } from "react-icons/fi";
+
 import { useTasks } from "@/context/TaskContext";
 import { ProgressRing } from "./ProgressRing";
 import {
@@ -11,25 +13,22 @@ import {
   QUOTES,
   todayISO,
 } from "@/utils/tasks";
-import { FiZap, FiAward, FiCalendar } from "react-icons/fi";
 
 export function Dashboard() {
   const { tasks, selectedDate } = useTasks();
   const active = tasks.filter((t) => !t.archived);
   const isViewingToday = selectedDate === todayISO();
 
-  // Stats for the selected date
   const dayTasks = active.filter((t) => isOnDate(t, selectedDate));
   const completedDayTasks = dayTasks.filter((t) => isTaskCompletedForDate(t, selectedDate)).length;
   const dayPct = dayTasks.length ? (completedDayTasks / dayTasks.length) * 100 : 0;
 
-  // Today-specific stats (for badges)
-  const todays = active.filter((t) => isToday(t));
   const completedToday = active.filter((t) => isTaskCompletedForDate(t, todayISO())).length;
   const { current, longest } = useMemo(() => computeStreak(active), [active]);
   const quote = useMemo(() => QUOTES[new Date().getDate() % QUOTES.length], []);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
   const dayLabel = isViewingToday
     ? "today"
     : new Date(selectedDate + "T00:00:00").toLocaleDateString(undefined, {
@@ -39,32 +38,44 @@ export function Dashboard() {
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative overflow-hidden rounded-3xl border border-border glass p-5 sm:p-7 shadow-elegant"
+      transition={{ duration: 0.45 }}
+      className="surface relative overflow-hidden p-5 sm:p-7"
     >
-      <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-gradient-primary opacity-20 blur-3xl" />
-      <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
+      <div className="absolute inset-x-0 top-0 h-[3px] bg-primary" aria-hidden="true" />
+
+      <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center md:gap-10">
         <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{greeting} 👋</p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+            <p className="eyebrow">
+              {greeting} <span className="text-foreground/70">· {dayLabel}</span>
+            </p>
+          </div>
+
+          <h2 className="mt-3 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-[2rem]">
             {isViewingToday ? motivationalMessage(dayPct) : `Tasks for ${dayLabel}`}
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground italic">"{quote}"</p>
+
+          <p className="mt-3 border-l-2 border-border pl-3 text-sm italic leading-relaxed text-muted-foreground">
+            {quote}
+          </p>
 
           <div className="mt-5 flex flex-wrap gap-2">
-            <Badge icon={<FiZap />} label={`${current} day streak`} />
-            <Badge icon={<FiAward />} label={`Longest ${longest}`} />
-            <Badge icon={<FiCalendar />} label={`${completedToday} done today`} />
+            <Badge icon={<FiZap />} label={`${current} day streak`} tone="streak" />
+            <Badge icon={<FiAward />} label={`Best ${longest}`} />
+            <Badge icon={<FiCheck />} label={`${completedToday} done today`} tone="success" />
             {!isViewingToday && (
               <Badge
-                icon={<FiCalendar />}
+                icon={<FiCheck />}
                 label={`${completedDayTasks}/${dayTasks.length} on ${dayLabel}`}
               />
             )}
           </div>
         </div>
-        <div className="flex justify-center md:justify-end">
+
+        <div className="flex items-center justify-center gap-4 md:justify-end md:gap-0">
           <ProgressRing percent={dayPct} label={dayLabel} />
         </div>
       </div>
@@ -72,11 +83,26 @@ export function Dashboard() {
   );
 }
 
-function Badge({ icon, label }: { icon: React.ReactNode; label: string }) {
+function Badge({
+  icon,
+  label,
+  tone = "default",
+}: {
+  icon: React.ReactNode;
+  label: string;
+  tone?: "default" | "streak" | "success";
+}) {
+  const toneClass =
+    tone === "streak"
+      ? "bg-streak/10 text-streak"
+      : tone === "success"
+        ? "bg-success/10 text-success"
+        : "bg-primary/10 text-primary";
+
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-medium shadow-soft">
-      <span className="text-primary">{icon}</span>
-      {label}
+    <span className="surface-sunken inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold">
+      <span className={toneClass + " grid h-5 w-5 place-items-center rounded-full"}>{icon}</span>
+      <span className="num">{label}</span>
     </span>
   );
 }

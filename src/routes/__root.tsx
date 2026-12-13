@@ -77,14 +77,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Daily Tracker" },
+      { name: "description", content: "A calm, local-first daily task tracker." },
+      { property: "og:title", content: "Daily Tracker" },
+      { property: "og:description", content: "Plan your day. Keep your streak." },
       { property: "og:type", content: "website" },
+      { name: "theme-color", content: "#f7f5ef" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {

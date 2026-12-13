@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+
 import { useTasks } from "@/context/TaskContext";
+
+const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
 export function MiniCalendar() {
   const { tasks, selectedDate, setSelectedDate, setFilter } = useTasks();
@@ -32,61 +35,63 @@ export function MiniCalendar() {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-border bg-card p-4 shadow-soft"
+      className="surface p-4"
     >
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="truncate text-sm font-semibold">
           {cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
         </h3>
-        <div className="flex gap-1">
+        <div className="flex shrink-0 gap-0.5">
           <button
             aria-label="Previous month"
             onClick={() => setCursor(new Date(year, month - 1, 1))}
-            className="rounded-md p-1 hover:bg-muted"
+            className="grid h-11 w-11 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <FiChevronLeft className="h-4 w-4" />
           </button>
           <button
             aria-label="Next month"
             onClick={() => setCursor(new Date(year, month + 1, 1))}
-            className="rounded-md p-1 hover:bg-muted"
+            className="grid h-11 w-11 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <FiChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+
+      <div className="mt-2 grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        {WEEKDAYS.map((d, i) => (
           <div key={i}>{d}</div>
         ))}
       </div>
+
       <div className="mt-1 grid grid-cols-7 gap-1">
         {cells.map((d, i) => {
           if (d === null) return <div key={i} />;
           const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
           const has = datesWithTasks.has(iso);
-          const isToday = iso === todayStr;
+          const isTodayCell = iso === todayStr;
           const isSelected = iso === selectedDate;
+
           return (
             <button
               key={i}
+              aria-label={new Date(iso + "T00:00:00").toLocaleDateString(undefined, {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              })}
+              aria-pressed={isSelected}
               onClick={() => {
                 setSelectedDate(iso);
                 setFilter("today");
               }}
-              className={
-                "relative aspect-square rounded-lg text-xs font-medium transition-all hover:bg-accent " +
-                (isToday && isSelected
-                  ? "bg-gradient-primary text-primary-foreground shadow-soft "
-                  : isSelected
-                    ? "border border-primary bg-primary/10 text-primary "
-                    : isToday
-                      ? "bg-gradient-primary text-primary-foreground shadow-soft "
-                      : "")
-              }
+              className={`num relative aspect-square min-h-11 rounded-lg text-xs font-medium transition-colors ${
+                isTodayCell || isSelected ? "bg-primary text-primary-foreground" : "hover:bg-muted"
+              } ${isSelected && !isTodayCell ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : ""}`}
             >
               {d}
-              {has && !isToday && !isSelected && (
+              {has && !isTodayCell && !isSelected && (
                 <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary" />
               )}
             </button>

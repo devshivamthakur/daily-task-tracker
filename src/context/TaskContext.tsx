@@ -95,10 +95,23 @@ export function TaskProvider({ children }: { children: ReactNode }) {
 
   const deleteTask = useCallback(
     (id: string) => {
+      const index = tasks.findIndex((t) => t.id === id);
+      if (index < 0) return;
+      const removed = tasks[index];
       setTasks((p) => p.filter((t) => t.id !== id));
-      toast.success("Task deleted");
+      toast("Task deleted", {
+        action: {
+          label: "Undo",
+          onClick: () =>
+            setTasks((p) => {
+              const next = [...p];
+              next.splice(Math.min(index, next.length), 0, removed);
+              return next;
+            }),
+        },
+      });
     },
-    [setTasks],
+    [tasks, setTasks],
   );
 
   const toggleComplete = useCallback(
@@ -158,10 +171,17 @@ export function TaskProvider({ children }: { children: ReactNode }) {
 
   const archiveTask = useCallback(
     (id: string) => {
+      if (!tasks.some((t) => t.id === id)) return;
       setTasks((p) => p.map((t) => (t.id === id ? { ...t, archived: true } : t)));
-      toast("Task archived");
+      toast("Task archived", {
+        action: {
+          label: "Undo",
+          onClick: () =>
+            setTasks((p) => p.map((t) => (t.id === id ? { ...t, archived: false } : t))),
+        },
+      });
     },
-    [setTasks],
+    [tasks, setTasks],
   );
 
   const reorderTasks = useCallback(

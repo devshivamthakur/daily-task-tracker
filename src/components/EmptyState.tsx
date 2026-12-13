@@ -1,28 +1,23 @@
 import { motion } from "framer-motion";
-import { FiInbox, FiPlus } from "react-icons/fi";
+import { FiCheck, FiPlus } from "react-icons/fi";
 
 export function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="grid place-items-center rounded-3xl border border-dashed border-border bg-card/50 px-6 py-16 text-center"
+      className="surface-sunken grid place-items-center px-5 py-14 text-center sm:py-20"
     >
-      <div className="relative">
-        <div className="absolute inset-0 -z-10 rounded-full bg-gradient-primary opacity-20 blur-2xl" />
-        <div className="grid h-20 w-20 place-items-center rounded-2xl bg-gradient-primary text-primary-foreground shadow-glow">
-          <FiInbox className="h-9 w-9" />
-        </div>
+      <div className="grid h-16 w-16 place-items-center rounded-2xl bg-primary text-primary-foreground">
+        <FiCheck className="h-8 w-8" strokeWidth={2.2} />
       </div>
-      <h3 className="mt-5 text-xl font-bold tracking-tight">No tasks yet.</h3>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-        Capture what's on your mind. Start small — a single task creates momentum.
+      <h3 className="mt-5 text-xl font-bold tracking-tight">A clear day starts here.</h3>
+      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+        Add one thing you want to get done. Small steps build momentum.
       </p>
-      <button
-        onClick={onAdd}
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-elegant hover:shadow-glow"
-      >
-        <FiPlus className="h-4 w-4" /> Create your first task
+      <button className="btn btn-primary mt-6" onClick={onAdd}>
+        <FiPlus className="h-4 w-4" />
+        Create your first task
       </button>
     </motion.div>
   );

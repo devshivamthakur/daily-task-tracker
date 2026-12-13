@@ -1,25 +1,26 @@
+import { forwardRef } from "react";
+import { FiPlus, FiSearch } from "react-icons/fi";
+
 import { useTasks } from "@/context/TaskContext";
 import type { FilterKey, SortKey } from "@/types/task";
 import { CATEGORIES } from "@/types/task";
-import { FiSearch, FiPlus } from "react-icons/fi";
-import { forwardRef } from "react";
 
 const FILTERS: { key: FilterKey; label: string }[] = [
+  { key: "today", label: "Today" },
   { key: "all", label: "All" },
   { key: "pending", label: "Pending" },
   { key: "completed", label: "Completed" },
   { key: "overdue", label: "Overdue" },
-  { key: "high", label: "High Priority" },
-  { key: "today", label: "Today" },
-  { key: "week", label: "This Week" },
+  { key: "high", label: "High priority" },
+  { key: "week", label: "This week" },
 ];
 
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "newest", label: "Newest" },
   { key: "oldest", label: "Oldest" },
   { key: "priority", label: "Priority" },
-  { key: "due", label: "Due Date" },
-  { key: "alpha", label: "Alphabetical" },
+  { key: "due", label: "Due date" },
+  { key: "alpha", label: "A–Z" },
   { key: "completed", label: "Completed" },
 ];
 
@@ -31,78 +32,94 @@ export const Toolbar = forwardRef<HTMLInputElement, { onAdd: () => void }>(funct
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
-        <div className="relative min-w-0 sm:flex-1 sm:min-w-[240px]">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
           <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             ref={ref}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search tasks..."
-            className="w-full rounded-xl border border-border bg-card py-2.5 pl-9 pr-3 text-sm shadow-soft outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/30"
+            placeholder="Search tasks"
+            className="field pl-9 pr-10"
             aria-label="Search tasks"
           />
+          <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:block">
+            /
+          </kbd>
         </div>
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value as SortKey)}
-          className="rounded-xl border border-border bg-card px-3 py-2.5 text-sm shadow-soft outline-none transition-all focus:border-primary"
-          aria-label="Sort tasks"
-        >
-          {SORTS.map((s) => (
-            <option key={s.key} value={s.key}>
-              Sort: {s.label}
-            </option>
-          ))}
-        </select>
-        <button
-          onClick={onAdd}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-elegant transition-all hover:shadow-glow hover:scale-[1.02]"
-        >
-          <FiPlus className="h-4 w-4" /> New Task
-        </button>
+
+        <div className="flex gap-2">
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+            className="field min-w-0 flex-1 sm:w-36 sm:flex-none"
+            aria-label="Sort tasks"
+          >
+            {SORTS.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+          <button className="btn btn-primary" onClick={onAdd}>
+            <FiPlus className="h-4 w-4" />
+            <span className="hidden sm:inline">New task</span>
+            <span className="sm:hidden">New</span>
+          </button>
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter tasks">
         {FILTERS.map((f) => (
-          <FilterChip key={f.key} active={filter === f.key} onClick={() => setFilter(f.key)}>
-            {f.label}
-          </FilterChip>
+          <Chip
+            key={f.key}
+            active={filter === f.key}
+            onClick={() => setFilter(f.key)}
+            label={f.label}
+          />
         ))}
+      </div>
+
+      <div
+        className="flex flex-wrap items-center gap-1.5"
+        role="group"
+        aria-label="Filter by category"
+      >
+        <span className="eyebrow mr-1 hidden sm:inline">Categories</span>
         {CATEGORIES.map((c) => (
-          <FilterChip
+          <Chip
             key={c}
             active={filter === `cat:${c}`}
             onClick={() => setFilter(`cat:${c}` as FilterKey)}
-          >
-            <span className="capitalize">{c}</span>
-          </FilterChip>
+            label={c}
+            capitalize
+          />
         ))}
       </div>
     </div>
   );
 });
 
-function FilterChip({
+function Chip({
   active,
   onClick,
-  children,
+  label,
+  capitalize,
 }: {
   active: boolean;
   onClick: () => void;
-  children: React.ReactNode;
+  label: string;
+  capitalize?: boolean;
 }) {
   return (
     <button
+      type="button"
+      className="chip"
+      data-active={active}
+      aria-pressed={active}
       onClick={onClick}
-      className={
-        "rounded-full border px-3 py-1.5 text-xs font-medium transition-all " +
-        (active
-          ? "border-transparent bg-gradient-primary text-primary-foreground shadow-soft"
-          : "border-border bg-card text-foreground hover:border-primary/40 hover:text-primary")
-      }
     >
-      {children}
+      <span className={capitalize ? "capitalize" : undefined}>{label}</span>
     </button>
   );
 }

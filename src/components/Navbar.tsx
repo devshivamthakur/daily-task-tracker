@@ -1,40 +1,45 @@
-import { useTasks } from "@/context/TaskContext";
-import { FiMoon, FiSun, FiCheckCircle } from "react-icons/fi";
+import { FiCheck, FiMoon, FiPlus, FiSun } from "react-icons/fi";
 import { motion } from "framer-motion";
 
-export function Navbar() {
+import { useTasks } from "@/context/TaskContext";
+
+export function Navbar({ onAdd }: { onAdd: () => void }) {
   const { theme, toggleTheme } = useTasks();
   const date = new Date().toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "long",
+    weekday: "short",
+    month: "short",
     day: "numeric",
   });
 
   return (
-    <header className="sticky top-0 z-30 glass border-b border-border/60">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3 min-w-0">
+    <header className="glass sticky top-0 z-30 border-b border-border/70">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
           <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-primary shadow-glow"
+            transition={{ duration: 0.35 }}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"
           >
-            <FiCheckCircle className="h-5 w-5 text-primary-foreground" />
+            <FiCheck className="h-5 w-5" strokeWidth={2.5} />
           </motion.div>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">
-              Daily<span className="gradient-text"> Tracker</span>
-            </h1>
-            <p className="hidden text-xs text-muted-foreground sm:block">{date}</p>
+            <p className="truncate text-[15px] font-semibold tracking-tight sm:text-base">
+              Daily <span className="font-normal text-muted-foreground">Tracker</span>
+            </p>
+            <p className="hidden truncate text-xs text-muted-foreground sm:block">{date}</p>
           </div>
         </div>
-        <button
-          aria-label="Toggle theme"
-          onClick={toggleTheme}
-          className="rounded-full border border-border bg-card p-2.5 shadow-soft transition-all hover:shadow-elegant hover:scale-105"
-        >
-          {theme === "dark" ? <FiSun className="h-4 w-4" /> : <FiMoon className="h-4 w-4" />}
-        </button>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <button className="icon-btn" onClick={toggleTheme} aria-label="Toggle theme">
+            {theme === "dark" ? <FiSun className="h-4 w-4" /> : <FiMoon className="h-4 w-4" />}
+          </button>
+          <button className="btn btn-primary" onClick={onAdd} aria-label="New task">
+            <FiPlus className="h-4 w-4" />
+            <span className="hidden sm:inline">New task</span>
+          </button>
+        </div>
       </div>
     </header>
   );

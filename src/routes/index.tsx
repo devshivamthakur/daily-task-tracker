@@ -12,6 +12,8 @@ import { Toolbar } from "@/components/Toolbar";
 import { TaskCard } from "@/components/TaskCard";
 import { TaskModal } from "@/components/TaskModal";
 import { MiniCalendar } from "@/components/MiniCalendar";
+import { ActivityCard } from "@/components/ActivityCard";
+import { FocusTimer } from "@/components/FocusTimer";
 import { EmptyState } from "@/components/EmptyState";
 import { filterTasks, isTaskCompletedForDate, sortTasks, isToday, todayISO } from "@/utils/tasks";
 import type { Task } from "@/types/task";
@@ -19,17 +21,14 @@ import type { Task } from "@/types/task";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Daily Task Tracker — Premium Productivity" },
+      { title: "Daily Tracker — Plan your day, keep your streak" },
       {
         name: "description",
         content:
-          "A beautiful, minimalist daily task tracker with streaks, progress, and smooth animations. Local-first.",
+          "A calm, local-first daily task tracker. Plan your day, build a streak and keep momentum.",
       },
-      { property: "og:title", content: "Daily Task Tracker" },
-      {
-        property: "og:description",
-        content: "Plan your day. Track your progress. Build your streak.",
-      },
+      { property: "og:title", content: "Daily Tracker" },
+      { property: "og:description", content: "Plan your day. Keep your streak." },
     ],
   }),
   component: Page,
@@ -56,7 +55,6 @@ function App() {
     [tasks, filter, search, sort, selectedDate],
   );
 
-  // Confetti when all today's tasks complete
   useEffect(() => {
     const todays = tasks.filter((t) => !t.archived && isToday(t));
     const allDone = todays.length > 0 && todays.every((t) => isTaskCompletedForDate(t, todayISO()));
@@ -65,13 +63,12 @@ function App() {
         particleCount: 120,
         spread: 80,
         origin: { y: 0.6 },
-        colors: ["#a78bfa", "#f0abfc", "#60a5fa", "#34d399"],
+        colors: ["#2f8f6b", "#7fb069", "#d98e3a", "#f2c14e"],
       });
     }
     lastAllDoneRef.current = allDone;
   }, [tasks]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -105,20 +102,31 @@ function App() {
 
   return (
     <div className="min-h-screen">
-      <Navbar />
-      <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
+
+      <Navbar onAdd={openNew} />
+
+      <main
+        id="main"
+        className="mx-auto max-w-6xl space-y-4 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8"
+      >
         <Dashboard />
         <StatsCards tasks={tasks} />
 
-        <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-          <section className="space-y-4">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5">
+          <section className="min-w-0 space-y-4">
             <Toolbar ref={searchRef} onAdd={openNew} />
 
             {!hasAnyTasks ? (
               <EmptyState onAdd={openNew} />
             ) : visible.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border bg-card/50 p-10 text-center text-sm text-muted-foreground">
-                No tasks match your filters.
+              <div className="surface-sunken px-6 py-12 text-center text-sm text-muted-foreground">
+                Nothing matches these filters. Try another one.
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -131,7 +139,9 @@ function App() {
             )}
           </section>
 
-          <aside className="space-y-4">
+          <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <ActivityCard />
+            <FocusTimer />
             <MiniCalendar />
             <ShortcutsCard />
           </aside>
@@ -151,13 +161,13 @@ function ShortcutsCard() {
     ["Close modal", "Esc"],
   ];
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-soft">
-      <h3 className="text-sm font-semibold">Keyboard shortcuts</h3>
-      <ul className="mt-3 space-y-2 text-xs">
+    <div className="surface p-4">
+      <h3 className="eyebrow">Keyboard shortcuts</h3>
+      <ul className="mt-3 space-y-1.5">
         {items.map(([label, k]) => (
-          <li key={label} className="flex items-center justify-between">
-            <span className="text-muted-foreground">{label}</span>
-            <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold">
+          <li key={label} className="flex min-h-9 items-center justify-between gap-3">
+            <span className="text-xs text-muted-foreground">{label}</span>
+            <kbd className="shrink-0 rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold">
               {k}
             </kbd>
           </li>
